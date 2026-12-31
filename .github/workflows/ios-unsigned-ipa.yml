@@ -43,6 +43,7 @@ jobs:
         working-directory: LiveGrabiOS
         run: |
           set +e
+          mkdir -p build
           DEVICE=$(xcrun simctl list devices available | grep -E "iPad" | head -n1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "simulator: $DEVICE"
           if [ -z "$DEVICE" ]; then
