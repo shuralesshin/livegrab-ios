@@ -288,6 +288,29 @@ public struct Settings: Codable {
     public var audioBitrateKbps: Int {
         [320, 192, 128, 96].contains(audioBitrate) ? audioBitrate : 192
     }
+
+    /// 容错解码：旧版本写下的 settings.json 缺少新增字段时，用默认值补齐而不是整体丢配置
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let fallback = Settings()
+        audioBitrate = (try? container.decodeIfPresent(Int.self, forKey: .audioBitrate)) ?? fallback.audioBitrate
+        audioFormat = (try? container.decodeIfPresent(String.self, forKey: .audioFormat)) ?? fallback.audioFormat
+        defaultQuality = (try? container.decodeIfPresent(String.self, forKey: .defaultQuality)) ?? fallback.defaultQuality
+        biliCookie = (try? container.decodeIfPresent(String.self, forKey: .biliCookie)) ?? ""
+        douyinCookie = (try? container.decodeIfPresent(String.self, forKey: .douyinCookie)) ?? ""
+        huyaCookie = (try? container.decodeIfPresent(String.self, forKey: .huyaCookie)) ?? ""
+        kuaishouCookie = (try? container.decodeIfPresent(String.self, forKey: .kuaishouCookie)) ?? ""
+        genericCookie = (try? container.decodeIfPresent(String.self, forKey: .genericCookie)) ?? ""
+        theme = (try? container.decodeIfPresent(String.self, forKey: .theme)) ?? fallback.theme
+        concurrency = (try? container.decodeIfPresent(Int.self, forKey: .concurrency)) ?? fallback.concurrency
+        keepAwake = (try? container.decodeIfPresent(Bool.self, forKey: .keepAwake)) ?? fallback.keepAwake
+        mockMode = (try? container.decodeIfPresent(Bool.self, forKey: .mockMode)) ?? false
+        saveFolderBookmark = (try? container.decodeIfPresent(String.self, forKey: .saveFolderBookmark)) ?? ""
+        saveFolderName = (try? container.decodeIfPresent(String.self, forKey: .saveFolderName)) ?? ""
+        bubbleEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .bubbleEnabled)) ?? false
+        guideSeen = (try? container.decodeIfPresent(Bool.self, forKey: .guideSeen)) ?? false
+        notifyOnFinish = (try? container.decodeIfPresent(Bool.self, forKey: .notifyOnFinish)) ?? true
+    }
 }
 
 // MARK: - 错误

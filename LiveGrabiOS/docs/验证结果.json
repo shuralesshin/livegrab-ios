@@ -20,7 +20,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Engine.swift",
-      "lines": 1202,
+      "lines": 1203,
       "errors": [],
       "errorCount": 0
     },
@@ -50,7 +50,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Models.swift",
-      "lines": 324,
+      "lines": 347,
       "errors": [],
       "errorCount": 0
     },
@@ -245,7 +245,7 @@
   "buildKit": {
     "workflow": {
       "parsed": true,
-      "runsOn": "macos-15",
+      "runsOn": "macos-15-intel",
       "steps": 8
     },
     "scripts": [
