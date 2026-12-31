@@ -182,8 +182,9 @@ public final class AppStore: ObservableObject {
         jobsURL = support.appendingPathComponent("jobs.json")
         monitorsURL = support.appendingPathComponent("monitors.json")
 
-        settings = (Self.load(Settings.self, from: settingsURL)) ?? Settings()
-        Shared.settings = settings
+        let loadedSettings = (Self.load(Settings.self, from: settingsURL)) ?? Settings()
+        settings = loadedSettings
+        Shared.settings = loadedSettings
         jobs = (Self.load([Job].self, from: jobsURL)) ?? []
         monitors = (Self.load([Monitor].self, from: monitorsURL)) ?? []
 
