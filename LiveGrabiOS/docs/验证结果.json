@@ -20,7 +20,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Engine.swift",
-      "lines": 1287,
+      "lines": 1293,
       "errors": [],
       "errorCount": 0
     },
@@ -57,6 +57,12 @@
     {
       "file": "LiveGrab\\Core\\Net.swift",
       "lines": 280,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\PhotoLibrary.swift",
+      "lines": 70,
       "errors": [],
       "errorCount": 0
     },
@@ -98,7 +104,7 @@
     },
     {
       "file": "LiveGrab\\UI\\JobsView.swift",
-      "lines": 176,
+      "lines": 175,
       "errors": [],
       "errorCount": 0
     },

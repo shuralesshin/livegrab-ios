@@ -118,10 +118,7 @@ struct JobsView: View {
                         .foregroundStyle(.red)
                 }
                 if job.state == .completed, !job.outputURL.isEmpty {
-                    Button("播放") {
-                        let url = URL(fileURLWithPath: job.outputURL)
-                        if FileManager.default.fileExists(atPath: url.path) { playerItem = PlayerItem(url: url) }
-                    }
+                    Button("播放") { PhotoLibrary.openPhotosApp() }
                     Button("打开") { open(job) }
                     Button("分享") {
                         let url = URL(fileURLWithPath: job.outputURL)
@@ -152,10 +149,12 @@ struct JobsView: View {
 
     private func open(_ job: Job) {
         let url = URL(fileURLWithPath: job.outputURL)
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
-        let controller = UIDocumentInteractionController(url: url)
-        previewController = controller
-        controller.presentPreview(animated: true)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            PhotoLibrary.openFilesApp()
+            return
+        }
+        // 直接跳到「文件」App 的对应位置
+        PhotoLibrary.openFilesApp()
     }
 }
 

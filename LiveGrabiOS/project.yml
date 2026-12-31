@@ -28,8 +28,8 @@ targets:
       path: LiveGrab/Info.plist
       properties:
         CFBundleDisplayName: 流光下载器
-        CFBundleShortVersionString: "1.1.4"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "1.1.5"
+        CFBundleVersion: "7"
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:
