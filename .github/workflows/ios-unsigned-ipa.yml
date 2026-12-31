@@ -42,7 +42,8 @@ jobs:
       - name: Archive (unsigned)
         working-directory: LiveGrabiOS
         run: |
-          set -o pipefail
+          mkdir -p build
+          set +e
           xcodebuild \
             -project LiveGrab.xcodeproj \
             -scheme LiveGrab \
@@ -56,7 +57,14 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             ENABLE_BITCODE=NO \
-            build archive 2>&1 | tee build/xcodebuild.log
+            build archive > build/xcodebuild.log 2>&1
+          CODE=$?
+          echo "xcodebuild exit code: $CODE"
+          echo "--- last 60 lines ---"
+          tail -n 60 build/xcodebuild.log
+          echo "--- error lines ---"
+          grep -E "error:|ERROR" build/xcodebuild.log | head -n 40 || true
+          exit $CODE
 
       - name: Package IPA
         working-directory: LiveGrabiOS
