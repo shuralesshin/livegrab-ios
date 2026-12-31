@@ -20,7 +20,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Engine.swift",
-      "lines": 1201,
+      "lines": 1202,
       "errors": [],
       "errorCount": 0
     },
@@ -110,7 +110,7 @@
     },
     {
       "file": "LiveGrab\\UI\\SettingsView.swift",
-      "lines": 425,
+      "lines": 436,
       "errors": [],
       "errorCount": 0
     },

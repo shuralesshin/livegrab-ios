@@ -373,10 +373,14 @@ struct SettingsView: View {
                 hint = "读取文件失败，请确认是 UTF-8 文本"
                 return
             }
-            let applied = CookieFileImporter.apply(text)
-            hint = applied.isEmpty
-                ? "没有识别到可导入的行（格式：平台=Cookie）"
-                : "已导入：\(applied.joined(separator: "、"))"
+            let mapping = CookieFileImporter.parse(text)
+            let settingsValues = mapping
+            Task { @MainActor in
+                let applied = CookieFileImporter.apply(settingsValues, to: store)
+                hint = applied.isEmpty
+                    ? "没有识别到可导入的行（格式：平台=Cookie）"
+                    : "已导入：\(applied.joined(separator: "、"))"
+            }
         case .failure(let error):
             hint = "选择文件失败：\(error.localizedDescription)"
         }
@@ -385,19 +389,26 @@ struct SettingsView: View {
 
 /// 解析 `平台=Cookie` 文本并写入设置
 public enum CookieFileImporter {
-    public static func apply(_ text: String) -> [String] {
+    /// 纯解析：不触碰 UI，任何线程都能调用
+    public static func parse(_ text: String) -> [String: String] {
         var mapping: [String: String] = [:]
-        for rawLine in text.split(whereSeparator: { $0 == "\n" || $0 == "\r\n" }) {
-            let line = rawLine.trimmingCharacters(in: .whitespaces)
+        for rawLine in text.split(whereSeparator: { $0 == "\n" || $0 == "\r" }) {
+            let line = String(rawLine).trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line.hasPrefix("#") { continue }
             guard let separator = line.firstIndex(of: "=") else { continue }
             let key = line[..<separator].trimmingCharacters(in: .whitespaces).lowercased()
-            let value = line[line.index(after: separator)...].trimmingCharacters(in: .whitespaces)
+            let value = String(line[line.index(after: separator)...]).trimmingCharacters(in: .whitespaces)
             if value.isEmpty { continue }
-            mapping[key] = value
+            if ["bilibili", "douyin", "huya", "kuaishou", "generic"].contains(key) {
+                mapping[key] = value
+            }
         }
+        return mapping
+    }
+
+    @MainActor
+    public static func apply(_ mapping: [String: String], to store: AppStore) -> [String] {
         var applied: [String] = []
-        guard let store = AppStore.sharedForSettings else { return [] }
         store.updateSettings { settings in
             if let v = mapping["bilibili"] { settings.biliCookie = v; applied.append("B站") }
             if let v = mapping["douyin"] { settings.douyinCookie = v; applied.append("抖音") }

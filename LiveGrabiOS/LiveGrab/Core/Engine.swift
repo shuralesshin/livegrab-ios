@@ -5,10 +5,16 @@ import UserNotifications
 
 // MARK: - 输出
 
+/// 跨模块共享的轻量状态（避免 @MainActor 隔离问题）
+public enum Shared {
+    public static var settings: Settings = Settings()
+    public static var store: AppStore?
+}
+
 public enum OutputStore {
     /// 自定义保存目录（用户在「文件」里选的），通过 security-scoped bookmark 持久化
     public static func customDirectory() -> URL? {
-        let settings = AppStore.sharedSettings
+        let settings = Shared.settings
         guard !settings.saveFolderBookmark.isEmpty,
               let data = Data(base64Encoded: settings.saveFolderBookmark) else { return nil }
         var stale = false
@@ -162,11 +168,6 @@ public final class AppStore: ObservableObject {
     @Published public var jobs: [Job]
     @Published public var monitors: [Monitor]
 
-    /// 供 OutputStore 读取当前设置（保存目录）
-    public static var sharedSettings: Settings = Settings()
-    /// 供文件导入等无 EnvironmentObject 的场景写入设置
-    public static var sharedForSettings: AppStore!
-
     public private(set) lazy var engine: JobEngine = JobEngine(store: self)
     public private(set) lazy var monitorEngine: MonitorEngine = MonitorEngine(store: self)
 
@@ -182,7 +183,7 @@ public final class AppStore: ObservableObject {
         monitorsURL = support.appendingPathComponent("monitors.json")
 
         settings = (Self.load(Settings.self, from: settingsURL)) ?? Settings()
-        Self.sharedSettings = settings
+        Shared.settings = settings
         jobs = (Self.load([Job].self, from: jobsURL)) ?? []
         monitors = (Self.load([Monitor].self, from: monitorsURL)) ?? []
 
@@ -195,7 +196,7 @@ public final class AppStore: ObservableObject {
             changed = true
         }
         if changed { persistJobs() }
-        AppStore.sharedForSettings = self
+        Shared.store = self
     }
 
     // MARK: 任务
@@ -259,7 +260,7 @@ public final class AppStore: ObservableObject {
 
     public func updateSettings(_ transform: (inout Settings) -> Void) {
         transform(&settings)
-        Self.sharedSettings = settings
+        Shared.settings = settings
         persistSettings()
     }
 

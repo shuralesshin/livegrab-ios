@@ -276,11 +276,11 @@ struct DownloadView: View {
 
     /// 一行一个链接时按批量处理
     private var batchLinks: [String] {
-        text.split(whereSeparator: { $0 == "\n" || $0 == "\r\n" })
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { $0.hasPrefix("http") }
-            .prefix(10)
-            .map(String.init)
+        let lines: [String] = text
+            .split(whereSeparator: { $0 == "\n" || $0 == "\r" })
+            .map { String($0).trimmingCharacters(in: .whitespaces) }
+        let links: [String] = lines.filter { $0.hasPrefix("http") }
+        return Array(links.prefix(10))
     }
 
     private var isBatch: Bool { batchLinks.count > 1 }
