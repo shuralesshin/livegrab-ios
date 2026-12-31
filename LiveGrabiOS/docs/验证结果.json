@@ -19,12 +19,6 @@
       "errorCount": 0
     },
     {
-      "file": "LiveGrab\\Core\\Clipboard.swift",
-      "lines": 33,
-      "errors": [],
-      "errorCount": 0
-    },
-    {
       "file": "LiveGrab\\Core\\Engine.swift",
       "lines": 1287,
       "errors": [],
