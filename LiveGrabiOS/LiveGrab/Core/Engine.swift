@@ -1005,25 +1005,47 @@ public final class JobEngine: ObservableObject {
 
     private func save(_ id: String, file: URL, title: String, ext: String, note: String) async throws {
         store.update(id) { $0.phase = Phase.saving; $0.saveProgress = 0.5 }
+        let size = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.int64Value ?? 0
+        let safeName = OutputStore.sanitize(title)
+        let stamp = ext.lowercased()
+
+        // 视频只存相册一份，不再往 App 目录里复制
+        if stamp == "mp4", await PhotoLibrary.saveVideo(file) {
+            store.update(id) {
+                $0.saveProgress = 1
+                $0.outputURL = ""
+                $0.outputName = "\(safeName).mp4"
+                $0.outputInfo = "相册"
+                $0.resolutionNote = note
+                $0.bytesDone = size
+                $0.bytesTotal = size
+            }
+            cleanWork(file)
+            return
+        }
+
+        // 相册存不了（音频，或用户拒绝了相册权限）→ 落到「文件 App」
         let target = OutputStore.uniqueURL(name: title, ext: ext)
         try? FileManager.default.removeItem(at: target)
         try FileManager.default.copyItem(at: file, to: target)
-        let size = (try? FileManager.default.attributesOfItem(atPath: target.path)[.size] as? NSNumber)?.int64Value ?? 0
-        // 视频额外存一份到「相册」，方便用系统播放器
-        var inPhotoLibrary = false
-        if ext.lowercased() == "mp4" {
-            inPhotoLibrary = await PhotoLibrary.saveVideo(target)
-        }
-        let location = inPhotoLibrary ? "相册 + 文件 App / 流光下载器" : "文件 App / 流光下载器"
+        let savedSize = (try? FileManager.default.attributesOfItem(atPath: target.path)[.size] as? NSNumber)?.int64Value ?? size
         store.update(id) {
             $0.saveProgress = 1
             $0.outputURL = target.path
             $0.outputName = target.lastPathComponent
-            $0.outputInfo = location
+            $0.outputInfo = "文件 App / 流光下载器"
             $0.resolutionNote = note
-            $0.bytesDone = size
-            $0.bytesTotal = size
+            $0.bytesDone = savedSize
+            $0.bytesTotal = savedSize
         }
+        cleanWork(file)
+    }
+
+    /// 存好后清掉临时工作目录，避免同一份内容占两处空间
+    private func cleanWork(_ file: URL) {
+        let directory = file.deletingLastPathComponent()
+        guard directory.path.contains("/tmp/jobs/") else { return }
+        try? FileManager.default.removeItem(at: directory)
     }
 
     private func saveConverted(

@@ -117,14 +117,16 @@ struct JobsView: View {
                     Button("取消") { store.engine.cancel(job.id) }
                         .foregroundStyle(.red)
                 }
-                if job.state == .completed, !job.outputURL.isEmpty {
+                if job.state == .completed {
                     Button("播放") { PhotoLibrary.openPhotosApp() }
                     Button("打开") { open(job) }
-                    Button("分享") {
-                        let url = URL(fileURLWithPath: job.outputURL)
-                        if FileManager.default.fileExists(atPath: url.path) {
-                            shareURL = url
-                            showShare = true
+                    if !job.outputURL.isEmpty {
+                        Button("分享") {
+                            let url = URL(fileURLWithPath: job.outputURL)
+                            if FileManager.default.fileExists(atPath: url.path) {
+                                shareURL = url
+                                showShare = true
+                            }
                         }
                     }
                 }
