@@ -8,6 +8,12 @@ public struct HlsKey: Codable, Hashable {
     public var uri: String
     public var iv: String?
 
+    public init(method: String, uri: String, iv: String? = nil) {
+        self.method = method
+        self.uri = uri
+        self.iv = iv
+    }
+
     public var encrypted: Bool {
         method.uppercased() == "AES-128" && !uri.isEmpty
     }

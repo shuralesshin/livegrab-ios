@@ -32,7 +32,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Hls.swift",
-      "lines": 552,
+      "lines": 558,
       "errors": [],
       "errorCount": 0
     },
@@ -50,7 +50,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Models.swift",
-      "lines": 347,
+      "lines": 413,
       "errors": [],
       "errorCount": 0
     },

@@ -205,6 +205,72 @@ public struct Job: Identifiable, Codable {
     public var finishedAt: TimeInterval = 0
     public var extra: String = ""
 
+    public init(
+        id: String,
+        url: String,
+        title: String,
+        author: String = "",
+        thumbnail: String = "",
+        platform: String = kPlatformOther,
+        kind: String = kKindVideo,
+        qualityID: String = "best",
+        wantVideo: Bool = true,
+        wantAudio: Bool = true,
+        audioBitrate: Int = 192,
+        audioFormat: String = "m4a",
+        state: JobState = .queued,
+        phase: String = Phase.download,
+        progress: Double = -1,
+        saveProgress: Double = -1,
+        bytesDone: Int64 = 0,
+        bytesTotal: Int64 = 0,
+        speed: Int64 = 0,
+        recordSeconds: Int = 0,
+        outputURL: String = "",
+        outputName: String = "",
+        outputInfo: String = "",
+        resolutionNote: String = "",
+        error: String = "",
+        monitorID: String = "",
+        auto: Bool = false,
+        paused: Bool = false,
+        createdAt: TimeInterval = Date().timeIntervalSince1970,
+        finishedAt: TimeInterval = 0,
+        extra: String = ""
+    ) {
+        self.id = id
+        self.url = url
+        self.title = title
+        self.author = author
+        self.thumbnail = thumbnail
+        self.platform = platform
+        self.kind = kind
+        self.qualityID = qualityID
+        self.wantVideo = wantVideo
+        self.wantAudio = wantAudio
+        self.audioBitrate = audioBitrate
+        self.audioFormat = audioFormat
+        self.state = state
+        self.phase = phase
+        self.progress = progress
+        self.saveProgress = saveProgress
+        self.bytesDone = bytesDone
+        self.bytesTotal = bytesTotal
+        self.speed = speed
+        self.recordSeconds = recordSeconds
+        self.outputURL = outputURL
+        self.outputName = outputName
+        self.outputInfo = outputInfo
+        self.resolutionNote = resolutionNote
+        self.error = error
+        self.monitorID = monitorID
+        self.auto = auto
+        self.paused = paused
+        self.createdAt = createdAt
+        self.finishedAt = finishedAt
+        self.extra = extra
+    }
+
     public var isLive: Bool { kind == kKindLive }
 
     public var displayQuality: String {
