@@ -1,5 +1,6 @@
 import XCTest
 import LiveGrab
+import CommonCrypto
 
 final class HlsParserTests: XCTestCase {
     func testParsesSegmentsMapAndEndList() {
@@ -212,7 +213,7 @@ final class QualityTests: XCTestCase {
     }
 
     func testDisplayQuality() {
-        var job = Job(id: "1", url: "", title: "")
+        var job = Job(id: "1", url: "https://example.com", title: "t")
         job.qualityID = "1080"
         XCTAssertEqual(job.displayQuality, "1080P")
         job.qualityID = "qn250"
