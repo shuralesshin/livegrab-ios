@@ -1,9 +1,33 @@
 import Foundation
 import AVFoundation
+import UIKit
+import UserNotifications
 
 // MARK: - 输出
 
 public enum OutputStore {
+    /// 自定义保存目录（用户在「文件」里选的），通过 security-scoped bookmark 持久化
+    public static func customDirectory() -> URL? {
+        let settings = AppStore.sharedSettings
+        guard !settings.saveFolderBookmark.isEmpty,
+              let data = Data(base64Encoded: settings.saveFolderBookmark) else { return nil }
+        var stale = false
+        guard let url = try? URL(
+            resolvingBookmarkData: data,
+            options: [],
+            relativeTo: nil,
+            bookmarkDataIsStale: &stale
+        ) else { return nil }
+        return url
+    }
+
+    public static func rememberFolder(_ url: URL) -> (bookmark: String, name: String) {
+        _ = url.startAccessingSecurityScopedResource()
+        let data = (try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil))
+            ?? Data()
+        return (data.base64EncodedString(), url.lastPathComponent)
+    }
+
     public static func documentsDirectory() -> URL {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("流光下载器", isDirectory: true)
@@ -12,7 +36,7 @@ public enum OutputStore {
     }
 
     public static func uniqueURL(name: String, ext: String) -> URL {
-        let directory = documentsDirectory()
+        let directory = customDirectory() ?? documentsDirectory()
         let safe = sanitize(name)
         var candidate = directory.appendingPathComponent("\(safe).\(ext)")
         var index = 1
@@ -138,6 +162,11 @@ public final class AppStore: ObservableObject {
     @Published public var jobs: [Job]
     @Published public var monitors: [Monitor]
 
+    /// 供 OutputStore 读取当前设置（保存目录）
+    public static var sharedSettings: Settings = Settings()
+    /// 供文件导入等无 EnvironmentObject 的场景写入设置
+    public static var sharedForSettings: AppStore!
+
     public private(set) lazy var engine: JobEngine = JobEngine(store: self)
     public private(set) lazy var monitorEngine: MonitorEngine = MonitorEngine(store: self)
 
@@ -153,6 +182,7 @@ public final class AppStore: ObservableObject {
         monitorsURL = support.appendingPathComponent("monitors.json")
 
         settings = (Self.load(Settings.self, from: settingsURL)) ?? Settings()
+        Self.sharedSettings = settings
         jobs = (Self.load([Job].self, from: jobsURL)) ?? []
         monitors = (Self.load([Monitor].self, from: monitorsURL)) ?? []
 
@@ -165,6 +195,7 @@ public final class AppStore: ObservableObject {
             changed = true
         }
         if changed { persistJobs() }
+        AppStore.sharedForSettings = self
     }
 
     // MARK: 任务
@@ -228,6 +259,7 @@ public final class AppStore: ObservableObject {
 
     public func updateSettings(_ transform: (inout Settings) -> Void) {
         transform(&settings)
+        Self.sharedSettings = settings
         persistSettings()
     }
 
@@ -249,6 +281,28 @@ public final class AppStore: ObservableObject {
 }
 
 // MARK: - 任务引擎
+
+/// 本地通知：任务完成 / 失败 / 直播下播时提醒
+public enum LocalNotify {
+    public static func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            Log.shared.info("通知授权：\(granted)")
+        }
+    }
+
+    public static func post(title: String, body: String, id: String = UUID().uuidString) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let request = UNNotificationRequest(
+            identifier: id,
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        )
+        UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
+    }
+}
 
 @MainActor
 public final class JobEngine: ObservableObject {
@@ -309,6 +363,7 @@ public final class JobEngine: ObservableObject {
             if running.contains(job.id) { continue }
             start(job)
         }
+        updateIdleTimer()
     }
 
     public func stop(_ id: String) {
@@ -361,6 +416,38 @@ public final class JobEngine: ObservableObject {
         store.removeJob(id)
     }
 
+    /// 队列上移 / 下移（排队中的任务重排顺序）
+    public func move(_ id: String, up: Bool) {
+        guard let index = store.jobs.firstIndex(where: { $0.id == id }) else { return }
+        let target = up ? index - 1 : index + 1
+        guard target >= 0, target < store.jobs.count else { return }
+        store.jobs.swapAt(index, target)
+        store.persistJobs()
+        store.jobs = store.jobs
+    }
+
+    private func notifyFinish(_ job: Job) {
+        guard store.settings.notifyOnFinish else { return }
+        switch job.state {
+        case .completed:
+            LocalNotify.post(
+                title: job.isLive ? "直播录制完成" : "下载完成",
+                body: job.title,
+                id: job.id
+            )
+        case .failed:
+            LocalNotify.post(title: "任务失败", body: "\(job.title)\n\(ErrorText.friendly(job.error))", id: job.id)
+        default:
+            break
+        }
+    }
+
+    /// 保持唤醒：有任务在跑时禁止息屏
+    private func updateIdleTimer() {
+        let active = store.jobs.contains { $0.state.isActive }
+        UIApplication.shared.isIdleTimerDisabled = store.settings.keepAwake && active
+    }
+
     public func togglePause(_ id: String) -> Bool {
         guard let control = controls[id] else { return false }
         let paused = control.togglePause()
@@ -404,13 +491,17 @@ public final class JobEngine: ObservableObject {
             } catch {
                 self.store.update(job.id) {
                     $0.state = .failed
-                    $0.error = error.localizedDescription
+                    $0.error = ErrorText.friendly(error.localizedDescription)
                     $0.speed = 0
                     $0.finishedAt = Date().timeIntervalSince1970
                 }
             }
+            if let finished = self.store.job(job.id) {
+                self.notifyFinish(finished)
+            }
             self.controls.removeValue(forKey: job.id)
             self.running.remove(job.id)
+            self.updateIdleTimer()
             self.pump()
         }
     }
@@ -895,6 +986,8 @@ private extension JobControl {
 public final class MonitorEngine: ObservableObject {
     private unowned let store: AppStore
     private var tasks: [String: Task<Void, Never>] = [:]
+    /// 手动停止过的那一场不再自动重录，等这一场直播结束再重新武装
+    private var armed: [String: Bool] = [:]
 
     public init(store: AppStore) {
         self.store = store
@@ -944,11 +1037,13 @@ public final class MonitorEngine: ObservableObject {
             roomID: roomID
         )
         store.upsertMonitor(monitor)
+        armed[monitor.id] = true
         startLoop(monitor)
         return monitor
     }
 
     public func setEnabled(_ id: String, enabled: Bool) {
+        armed[id] = true
         store.updateMonitor(id) {
             $0.enabled = enabled
             $0.status = enabled ? "checking" : "disabled"
@@ -1046,6 +1141,18 @@ public final class MonitorEngine: ObservableObject {
 
     private func syncJob(_ monitor: Monitor, live: Bool, title: String, cover: String) {
         let active = store.jobs.first { $0.monitorID == monitor.id && $0.state.isActive }
+
+        // 没有活跃任务，但上一场是我们自动录且已经结束（含用户手动停止）→ 不再重录
+        if active == nil, !monitor.activeJobID.isEmpty,
+           let previous = store.job(monitor.activeJobID), previous.state.isFinished {
+            armed[monitor.id] = false
+            store.updateMonitor(monitor.id) {
+                $0.status = live ? "live_waiting" : "offline"
+                $0.activeJobID = ""
+            }
+            if live { return }
+        }
+
         if let active {
             if !live {
                 store.engine.stop(active.id)
@@ -1059,10 +1166,15 @@ public final class MonitorEngine: ObservableObject {
             return
         }
         if !live {
+            armed[monitor.id] = true
             store.updateMonitor(monitor.id) { $0.status = "offline"; $0.activeJobID = "" }
             return
         }
         guard monitor.enabled else { return }
+        if armed[monitor.id] == false {
+            store.updateMonitor(monitor.id) { $0.status = "live_waiting"; $0.activeJobID = "" }
+            return
+        }
         if let existing = store.activeJob(for: monitor.url) {
             store.updateMonitor(monitor.id) { $0.status = "recording"; $0.activeJobID = existing.id }
             return

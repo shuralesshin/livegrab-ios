@@ -19,6 +19,7 @@ struct DownloadView: View {
         ScrollView {
             VStack(spacing: 16) {
                 header
+                mockToggle
                 inputCard
                 if let result {
                     resultCard(result)
@@ -67,10 +68,24 @@ struct DownloadView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var mockToggle: some View {
+        HStack {
+            Toggle(isOn: Binding(
+                get: { store.settings.mockMode },
+                set: { value in store.updateSettings { $0.mockMode = value } }
+            )) {
+                Label("模拟数据（不联网跑通全流程）", systemImage: "testtube.2")
+                    .font(.footnote)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 4)
+    }
+
     private var inputCard: some View {
         SectionCard {
             TextField(
-                "粘贴链接，或整段分享文案；也可以直接贴 m3u8 / mp4 直链",
+                "粘贴链接或整段分享文案；一行一个链接可批量加入（最多 10 条）",
                 text: $text,
                 axis: .vertical
             )
@@ -100,17 +115,17 @@ struct DownloadView: View {
                 } label: {
                     Label("网页嗅探", systemImage: "safari")
                 }
-                Button {
-                    Task { await analyze() }
-                } label: {
-                    if loading {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Text("解析")
-                    }
+            Button {
+                Task { await analyze() }
+            } label: {
+                if loading {
+                    ProgressView().controlSize(.small)
+                } else {
+                        Text(isBatch ? "批量解析" : "解析")
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(loading || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(loading || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
 
             if !error.isEmpty {
@@ -213,6 +228,38 @@ struct DownloadView: View {
         loading = true
         error = ""
         notice = ""
+        if isBatch {
+            let links = batchLinks
+            var created = 0
+            var failed: [String] = []
+            for link in links {
+                do {
+                    let value = try await Analyzer.analyze(link, settings: store.settings)
+                    _ = store.engine.create(
+                        JobEngine.JobRequest(
+                            url: value.url,
+                            title: value.title,
+                            author: value.author,
+                            thumbnail: value.thumbnail,
+                            platform: value.platform,
+                            kind: value.kind,
+                            qualityID: value.defaultQuality,
+                            wantVideo: true,
+                            wantAudio: true,
+                            audioBitrate: store.settings.audioBitrate,
+                            extra: "roomID=\(value.roomID)"
+                        )
+                    )
+                    created += 1
+                } catch {
+                    failed.append(ErrorText.friendly(error.localizedDescription))
+                }
+            }
+            notice = "批量加入 \(created) 个任务" + (failed.isEmpty ? "" : "，\(failed.count) 个失败：\(failed.first ?? "")")
+            text = ""
+            loading = false
+            return
+        }
         do {
             let value = try await Analyzer.analyze(text, settings: store.settings)
             result = value
@@ -221,11 +268,22 @@ struct DownloadView: View {
             wantAudio = true
             audioBitrate = store.settings.audioBitrate
         } catch {
-            self.error = error.localizedDescription
+            self.error = ErrorText.friendly(error.localizedDescription)
             self.result = nil
         }
         loading = false
     }
+
+    /// 一行一个链接时按批量处理
+    private var batchLinks: [String] {
+        text.split(whereSeparator: { $0 == "\n" || $0 == "\r\n" })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.hasPrefix("http") }
+            .prefix(10)
+            .map(String.init)
+    }
+
+    private var isBatch: Bool { batchLinks.count > 1 }
 
     private func start(_ value: AnalyzeResult) {
         let monitor = monitorRoom ? store.monitorEngine.add(

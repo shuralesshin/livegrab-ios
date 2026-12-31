@@ -1,11 +1,13 @@
 import SwiftUI
 import UIKit
+import AVKit
 
 struct JobsView: View {
     @EnvironmentObject private var store: AppStore
     @State private var shareURL: URL?
     @State private var showShare = false
     @State private var previewController: UIDocumentInteractionController?
+    @State private var playerItem: PlayerItem?
 
     private var sortedJobs: [Job] {
         store.jobs.sorted {
@@ -42,6 +44,19 @@ struct JobsView: View {
         .sheet(isPresented: $showShare) {
             if let shareURL {
                 ShareSheet(items: [shareURL])
+            }
+        }
+        .sheet(item: $playerItem) { item in
+            NavigationStack {
+                VideoPlayer(player: AVPlayer(url: item.url))
+                    .ignoresSafeArea()
+                    .navigationTitle("预览")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("关闭") { playerItem = nil }
+                        }
+                    }
             }
         }
     }
@@ -103,6 +118,10 @@ struct JobsView: View {
                         .foregroundStyle(.red)
                 }
                 if job.state == .completed, !job.outputURL.isEmpty {
+                    Button("播放") {
+                        let url = URL(fileURLWithPath: job.outputURL)
+                        if FileManager.default.fileExists(atPath: url.path) { playerItem = PlayerItem(url: url) }
+                    }
                     Button("打开") { open(job) }
                     Button("分享") {
                         let url = URL(fileURLWithPath: job.outputURL)
@@ -114,6 +133,14 @@ struct JobsView: View {
                 }
                 if job.state == .failed || job.state == .cancelled {
                     Button("重试") { store.engine.retry(job.id) }
+                }
+                if job.state == .queued {
+                    Button {
+                        store.engine.move(job.id, up: true)
+                    } label: { Image(systemName: "arrow.up") }
+                    Button {
+                        store.engine.move(job.id, up: false)
+                    } label: { Image(systemName: "arrow.down") }
                 }
                 Spacer()
                 Button("删除") { store.engine.remove(job.id) }
@@ -140,4 +167,9 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+struct PlayerItem: Identifiable {
+    let id = UUID()
+    let url: URL
 }

@@ -8,7 +8,7 @@
     },
     {
       "file": "LiveGrab\\App\\LiveGrabApp.swift",
-      "lines": 189,
+      "lines": 252,
       "errors": [],
       "errorCount": 0
     },
@@ -20,7 +20,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Engine.swift",
-      "lines": 1089,
+      "lines": 1201,
       "errors": [],
       "errorCount": 0
     },
@@ -50,7 +50,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Models.swift",
-      "lines": 294,
+      "lines": 324,
       "errors": [],
       "errorCount": 0
     },
@@ -80,7 +80,7 @@
     },
     {
       "file": "LiveGrab\\UI\\DownloadView.swift",
-      "lines": 330,
+      "lines": 388,
       "errors": [],
       "errorCount": 0
     },
@@ -92,13 +92,13 @@
     },
     {
       "file": "LiveGrab\\UI\\HelpView.swift",
-      "lines": 76,
+      "lines": 116,
       "errors": [],
       "errorCount": 0
     },
     {
       "file": "LiveGrab\\UI\\JobsView.swift",
-      "lines": 144,
+      "lines": 176,
       "errors": [],
       "errorCount": 0
     },
@@ -110,7 +110,7 @@
     },
     {
       "file": "LiveGrab\\UI\\SettingsView.swift",
-      "lines": 176,
+      "lines": 425,
       "errors": [],
       "errorCount": 0
     },
@@ -245,7 +245,7 @@
   "buildKit": {
     "workflow": {
       "parsed": true,
-      "runsOn": "macos-26",
+      "runsOn": "macos-15",
       "steps": 8
     },
     "scripts": [

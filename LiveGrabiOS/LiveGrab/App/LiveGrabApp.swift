@@ -56,6 +56,7 @@ struct RootView: View {
     @EnvironmentObject private var store: AppStore
     @State private var selection: AppSection? = .download
     @State private var showBubble = false
+    @State private var showGuide = false
 
     var body: some View {
         NavigationSplitView {
@@ -93,12 +94,74 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            FloatingBall { showBubble.toggle() }
-                .padding(20)
+            if store.settings.bubbleEnabled {
+                FloatingBall { showBubble.toggle() }
+                    .padding(20)
+            }
         }
         .sheet(isPresented: $showBubble) {
             QuickPanel()
                 .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $showGuide) {
+            GuideSheet {
+                showGuide = false
+                store.updateSettings { $0.guideSeen = true }
+            }
+        }
+        .onAppear {
+            LocalNotify.requestPermission()
+            if !store.settings.guideSeen { showGuide = true }
+        }
+    }
+}
+
+/// 首次启动引导
+struct GuideSheet: View {
+    var onClose: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("欢迎使用流光下载器")
+                        .font(.largeTitle.bold())
+                    Text("把喜欢的视频和直播，安静地留在自己的 iPad 上。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    step("1", "粘贴链接", "B站 / 抖音 / 虎牙 / 快手，或任意网页；一行一个可以批量。")
+                    step("2", "解析并选清晰度", "视频+音频 = 带声音 MP4；只勾音频 = M4A。")
+                    step("3", "去「任务」看进度", "完成后可以「播放」「打开」或「分享」。")
+                    step("4", "直播间就点「开始录制」", "录到直播结束，或你点「停止并保存」。")
+
+                    Divider()
+                    Text("想先熟悉界面？到「设置」打开「模拟数据」，不联网也能把整套流程点一遍。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(24)
+            }
+            .navigationTitle("开始")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("开始使用") { onClose() }
+                }
+            }
+        }
+    }
+
+    private func step(_ index: String, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(index)
+                .font(.headline)
+                .frame(width: 30, height: 30)
+                .background(Color.accentColor.opacity(0.15), in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline)
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 }

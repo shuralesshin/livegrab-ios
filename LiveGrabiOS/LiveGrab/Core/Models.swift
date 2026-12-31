@@ -276,6 +276,12 @@ public struct Settings: Codable {
     public var mockMode: Bool = false
     public var saveFolderBookmark: String = ""
     public var saveFolderName: String = ""
+    /// 应用内悬浮球是否显示
+    public var bubbleEnabled: Bool = false
+    /// 首次启动引导是否已看过
+    public var guideSeen: Bool = false
+    /// 任务完成时发本地通知
+    public var notifyOnFinish: Bool = true
 
     public init() {}
 
@@ -290,4 +296,28 @@ public struct SourceError: LocalizedError {
     public let message: String
     public init(_ message: String) { self.message = message }
     public var errorDescription: String? { message }
+}
+
+/// 把常见的原始错误码翻译成中文建议（对应 Android 版的 friendlyMessage）
+public enum ErrorText {
+    public static func friendly(_ raw: String) -> String {
+        let text = raw
+        func has(_ needle: String) -> Bool { text.range(of: needle, options: .caseInsensitive) != nil }
+
+        if has("-20970") || has("-22406") {
+            return "Apple 账号验证失败：请用 Apple ID 主密码（不支持 App 专用密码），或稍等 10 分钟再试。"
+        }
+        if has("cancelled") || has("已取消") { return "已取消" }
+        if has("timed out") || has("超时") { return "网络超时，请检查网络后重试。" }
+        if has("offline") || has("internet connection appears to be offline") {
+            return "网络不可用，请检查 Wi-Fi / 蜂窝数据。"
+        }
+        if has("403") { return "服务器拒绝访问（403）：多半是缺少 Referer 或 Cookie。可以到「设置 → 其他站点 Cookie」补上。" }
+        if has("404") { return "内容不存在（404）：链接可能已失效或作品被删除。" }
+        if has("-352") { return "B站风控拦截：请在「设置 → B站 Cookie」粘贴登录后的 Cookie 再试。" }
+        if has("风控") || has("risk") { return "触发平台风控：稍后重试，或补上该平台的登录 Cookie。" }
+        if has("没有从快手页面") { return "快手没有返回视频地址：Cookie 可能已过期，请重新导入。" }
+        if has("no such module") { return raw }
+        return raw
+    }
 }
