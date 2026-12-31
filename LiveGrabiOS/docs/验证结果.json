@@ -1,0 +1,278 @@
+{
+  "swift": [
+    {
+      "file": "Package.swift",
+      "lines": 23,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\App\\LiveGrabApp.swift",
+      "lines": 189,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Analyzer.swift",
+      "lines": 248,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Engine.swift",
+      "lines": 1089,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Generic.swift",
+      "lines": 294,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Hls.swift",
+      "lines": 551,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Log.swift",
+      "lines": 53,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Mock.swift",
+      "lines": 80,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Models.swift",
+      "lines": 294,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Net.swift",
+      "lines": 278,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Platforms.swift",
+      "lines": 809,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\Core\\Sources.swift",
+      "lines": 249,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\Components.swift",
+      "lines": 216,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\DownloadView.swift",
+      "lines": 330,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\FloatingBall.swift",
+      "lines": 40,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\HelpView.swift",
+      "lines": 76,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\JobsView.swift",
+      "lines": 144,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\MonitorsView.swift",
+      "lines": 61,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\SettingsView.swift",
+      "lines": 176,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "LiveGrab\\UI\\WebSniffView.swift",
+      "lines": 282,
+      "errors": [],
+      "errorCount": 0
+    },
+    {
+      "file": "Tests\\LiveGrabCoreTests\\CoreTests.swift",
+      "lines": 239,
+      "errors": [],
+      "errorCount": 0
+    }
+  ],
+  "encoding": [],
+  "plist": {
+    "parsed": true,
+    "keys": [
+      "CFBundleDevelopmentRegion",
+      "CFBundleDisplayName",
+      "CFBundleExecutable",
+      "CFBundleIdentifier",
+      "CFBundleInfoDictionaryVersion",
+      "CFBundleName",
+      "CFBundlePackageType",
+      "CFBundleShortVersionString",
+      "CFBundleVersion",
+      "LSRequiresIPhoneOS",
+      "LSSupportsOpeningDocumentsInPlace",
+      "NSAppTransportSecurity",
+      "NSPhotoLibraryAddUsageDescription",
+      "UIApplicationSceneManifest",
+      "UIBackgroundModes",
+      "UIFileSharingEnabled",
+      "UILaunchScreen",
+      "UISupportedInterfaceOrientations",
+      "UISupportedInterfaceOrientations~ipad"
+    ],
+    "displayName": "流光下载器",
+    "backgroundModes": [
+      "audio",
+      "fetch"
+    ],
+    "atsArbitraryLoads": true,
+    "missing": []
+  },
+  "project": {
+    "parsed": true,
+    "targets": [
+      "LiveGrab",
+      "LiveGrabCoreTests"
+    ],
+    "sources": [
+      "LiveGrab"
+    ],
+    "deploymentTarget": {
+      "iOS": "16.0"
+    },
+    "missingSources": [],
+    "hasTests": true
+  },
+  "resources": {
+    "files": [
+      "sample.mp4"
+    ],
+    "sampleExists": true,
+    "sampleSize": 561889
+  },
+  "mirror": [
+    {
+      "name": "m3u8 基础解析",
+      "ok": true,
+      "detail": {
+        "mediaSequence": 431476484,
+        "segments": 2
+      }
+    },
+    {
+      "name": "AES-128 KEY + BYTERANGE 解析",
+      "ok": true,
+      "detail": {
+        "key": [
+          "AES-128",
+          "key.bin",
+          "0x000102030405060708090A0B0C0D0E0F"
+        ],
+        "ranges": [
+          [
+            "1000",
+            "0"
+          ],
+          [
+            "500",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "name": "主播放列表变体",
+      "ok": true,
+      "detail": [
+        [
+          "2149280",
+          "720",
+          "url_0/193039199_mp4_h264_aac_hd_7.m3u8"
+        ],
+        [
+          "246440",
+          "184",
+          "url_2/193039199_mp4_h264_aac_ld_7.m3u8"
+        ]
+      ]
+    },
+    {
+      "name": "分享文案链接提取",
+      "ok": true,
+      "detail": {
+        "found": "https://www.douyin.com/video/6961737553342991651"
+      }
+    },
+    {
+      "name": "AES-128 CBC/PKCS7 往返",
+      "ok": true,
+      "detail": {
+        "recovered": "hello-livegrab"
+      }
+    }
+  ],
+  "buildKit": {
+    "workflow": {
+      "parsed": true,
+      "runsOn": "macos-14",
+      "steps": 6
+    },
+    "scripts": [
+      {
+        "file": "scripts/build-unsigned-ipa.sh",
+        "syntax": "ok",
+        "topLevelCommands": 32
+      },
+      {
+        "file": "scripts/build-and-install.sh",
+        "syntax": "ok",
+        "topLevelCommands": 20
+      }
+    ],
+    "docs": {
+      "docs/装机指南.md": true,
+      "docs/验证记录.md": true,
+      "README.md": true
+    }
+  },
+  "summary": {
+    "swiftSyntax": true,
+    "plist": true,
+    "project": true,
+    "resources": true,
+    "encoding": true,
+    "buildKit": true,
+    "algorithmMirror": true
+  }
+}

@@ -1,0 +1,73 @@
+name: LiveGrab
+options:
+  bundleIdPrefix: com.livegrab
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  LiveGrab:
+    type: application
+    platform: iOS
+    sources:
+      - path: LiveGrab
+        excludes:
+          - "Info.plist"
+    resources:
+      - path: LiveGrab/Resources
+    info:
+      path: LiveGrab/Info.plist
+      properties:
+        CFBundleDisplayName: 流光下载器
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSPhotoLibraryAddUsageDescription: 保存下载的视频/音频到相册
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - audio
+          - fetch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.livegrab.ios
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        GENERATE_INFOPLIST_FILE: NO
+    scheme:
+      testTargets:
+        - LiveGrabCoreTests
+
+  LiveGrabCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/LiveGrabCoreTests
+    dependencies:
+      - target: LiveGrab
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.livegrab.ios.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LiveGrab.app/LiveGrab"
+        BUNDLE_LOADER: "$(TEST_HOST)"

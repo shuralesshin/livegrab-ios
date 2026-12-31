@@ -1,0 +1,86 @@
+name: Build unsigned IPA
+
+# 没有 Mac 也能出 IPA：在 GitHub 的 macOS 26 机器上编译「未签名 IPA」，
+# 下载 artifact 后，在 Windows 上用 Sideloadly 用你的 Apple ID 自签安装到 iPad。
+#
+# 用法：
+#   1) 把本仓库推到 GitHub（公开仓库不消耗 Actions 分钟）
+#   2) Actions → “Build unsigned IPA” → Run workflow
+#   3) 跑完在 Artifacts 里下载 LiveGrab-unsigned → 解压出 LiveGrab-unsigned.ipa
+#   4) 失败时下载 LiveGrab-buildlog，把日志发给助手定位编译错误
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "LiveGrabiOS/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+jobs:
+  build:
+    # macOS 26 自带 Xcode 26，适配 iPadOS 26
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: LiveGrabiOS
+        run: xcodegen generate
+
+      - name: Archive (unsigned)
+        working-directory: LiveGrabiOS
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project LiveGrab.xcodeproj \
+            -scheme LiveGrab \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/LiveGrab.xcarchive \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_BITCODE=NO \
+            build archive 2>&1 | tee build/xcodebuild.log
+
+      - name: Package IPA
+        working-directory: LiveGrabiOS
+        run: |
+          set -euo pipefail
+          APP="build/LiveGrab.xcarchive/Products/Applications/LiveGrab.app"
+          test -d "$APP" || { echo "没有生成 app，归档失败"; exit 1; }
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          cd build && zip -qry LiveGrab-unsigned.ipa Payload
+          ls -lh LiveGrab-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveGrab-unsigned
+          path: LiveGrabiOS/build/LiveGrab-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveGrab-buildlog
+          path: |
+            LiveGrabiOS/build/xcodebuild.log
+          if-no-files-found: ignore
