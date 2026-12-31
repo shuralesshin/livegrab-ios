@@ -55,7 +55,7 @@ struct HelpView: View {
 
     private func bullet(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(.accentColor)
+            Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(Color.accentColor)
             Text(text).font(.footnote)
         }
     }

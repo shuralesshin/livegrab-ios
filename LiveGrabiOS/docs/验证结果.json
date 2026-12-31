@@ -32,7 +32,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Hls.swift",
-      "lines": 551,
+      "lines": 552,
       "errors": [],
       "errorCount": 0
     },
@@ -245,8 +245,8 @@
   "buildKit": {
     "workflow": {
       "parsed": true,
-      "runsOn": "macos-14",
-      "steps": 6
+      "runsOn": "macos-26",
+      "steps": 8
     },
     "scripts": [
       {

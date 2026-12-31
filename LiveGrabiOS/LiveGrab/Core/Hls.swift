@@ -472,11 +472,12 @@ public final class HlsLiveRecorder {
             if startSequence < 0 { startSequence = playlist.mediaSequence }
 
             if !mapWritten, let mapURI = playlist.mapURI {
+                let currentControl = control
                 if let writtenBytes = try? await Downloader.appendFile(
                     url: mapURI,
                     headers: headers,
                     to: target,
-                    cancelled: { control.isInterrupted }
+                    cancelled: { currentControl.isInterrupted }
                 ) {
                     bytes += writtenBytes
                     mapWritten = true

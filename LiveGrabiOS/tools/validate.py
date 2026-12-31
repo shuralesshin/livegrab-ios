@@ -31,8 +31,10 @@ def check_swift():
     language = Language(tree_sitter_swift.language())
     parser = Parser(language)
 
+    skip_dirs = {"dist", ".git", ".build-unsigned", ".build-device", "__pycache__"}
     ok = True
-    for base, _dirs, files in os.walk(ROOT):
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [name for name in dirs if name not in skip_dirs]
         for name in files:
             if not name.endswith(".swift"):
                 continue
@@ -150,7 +152,9 @@ def check_encoding():
         "LiveGrab/UI/SettingsView.swift": "快手 Cookie",
         "LiveGrab/UI/HelpView.swift": "使用边界",
     }
-    for base, _dirs, files in os.walk(ROOT):
+    skip_dirs = {"dist", ".git", ".build-unsigned", ".build-device", "__pycache__"}
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [name for name in dirs if name not in skip_dirs]
         for name in files:
             if not name.endswith(".swift"):
                 continue
