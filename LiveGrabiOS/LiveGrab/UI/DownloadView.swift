@@ -99,9 +99,15 @@ struct DownloadView: View {
             }
 
             HStack {
-                Button("粘贴") {
-                    if let paste = UIPasteboard.general.string { text = paste }
+                // 用系统 PasteButton：由系统完成粘贴动作，不会弹「允许粘贴」
+                PasteButton(payloadType: String.self) { strings in
+                    guard let value = strings.first, !value.isEmpty else { return }
+                    text = value
+                    result = nil
                 }
+                .labelStyle(.titleOnly)
+                .buttonStyle(.plain)
+                .tint(Color.accentColor)
                 Button("清空") {
                     text = ""
                     result = nil

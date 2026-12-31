@@ -167,7 +167,17 @@ public enum MediaOps {
         do {
             try await export(composition, to: output, fileType: fileType, preset: AVAssetExportPresetPassthrough)
         } catch {
-            Log.shared.warn("直通封装失败，改走重新编码：\(error.localizedDescription)")
+            Log.shared.warn("直通封装失败（\(error.localizedDescription)），尝试 .mov 直通")
+            let mov = output.deletingPathExtension().appendingPathExtension("mov")
+            do {
+                try await export(composition, to: mov, fileType: .mov, preset: AVAssetExportPresetPassthrough)
+                try? FileManager.default.removeItem(at: output)
+                try FileManager.default.moveItem(at: mov, to: output)
+                Log.shared.info("已用 .mov 直通封装成功")
+                return
+            } catch {
+                Log.shared.warn("mov 直通也失败（\(error.localizedDescription)），改走重新编码")
+            }
             try await export(
                 composition,
                 to: output,
@@ -689,8 +699,9 @@ public final class JobEngine: ObservableObject {
             .first { $0.bandwidth / 1000 <= Int64(job.audioBitrate) } ?? play.audios.last
 
         if job.wantVideo && job.wantAudio && audio != nil {
-            let videoFile = work.appendingPathComponent("video.m4s")
-            let audioFile = work.appendingPathComponent("audio.m4s")
+            // 必须用 .mp4/.m4a 扩展名：AVFoundation 不认 .m4s，会直接报 "Cannot Open"
+            let videoFile = work.appendingPathComponent("video.mp4")
+            let audioFile = work.appendingPathComponent("audio.m4a")
             try await fetch(chosen.url, headers: headers, to: videoFile, id: id, control: control, from: 0, to: 0.6)
             try await fetch(audio!.url, headers: headers, to: audioFile, id: id, control: control, from: 0.6, to: 1.0)
             store.update(id) { $0.state = .processing; $0.phase = Phase.saving; $0.saveProgress = 0.1 }
@@ -700,13 +711,13 @@ public final class JobEngine: ObservableObject {
             return
         }
         if job.wantVideo {
-            let videoFile = work.appendingPathComponent("video.m4s")
+            let videoFile = work.appendingPathComponent("video.mp4")
             try await fetch(chosen.url, headers: headers, to: videoFile, id: id, control: control, from: 0, to: 1)
             try await saveConverted(id, file: videoFile, title: job.title, onlyVideo: !job.wantAudio, onlyAudio: false, note: note)
             return
         }
         if let audio {
-            let audioFile = work.appendingPathComponent("audio.m4s")
+            let audioFile = work.appendingPathComponent("audio.m4a")
             try await fetch(audio.url, headers: headers, to: audioFile, id: id, control: control, from: 0, to: 1)
             try await saveConverted(id, file: audioFile, title: job.title, onlyVideo: false, onlyAudio: true, note: "已保存音频")
             return
