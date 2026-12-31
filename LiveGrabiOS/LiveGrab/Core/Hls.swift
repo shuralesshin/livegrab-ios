@@ -248,7 +248,9 @@ public enum HlsCrypto {
 
     public static func hexToData(_ hex: String) -> Data? {
         let clean = hex.filter { $0.isHexDigit }
-        guard clean.count % 2 == 0 else { return nil }
+        // 非法字符直接判失败，避免把 "zz" 这类输入当成空数据
+        guard clean.count == hex.count else { return nil }
+        guard !clean.isEmpty, clean.count % 2 == 0 else { return nil }
         var data = Data(capacity: clean.count / 2)
         var index = clean.startIndex
         while index < clean.endIndex {

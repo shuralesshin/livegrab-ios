@@ -117,6 +117,10 @@ public func liveQnLabel(_ qn: Int) -> String {
 }
 
 public func liveKeyLabel(_ key: String) -> String {
+    // B站直播清晰度形如 "qn10000"，先剥掉前缀再查表
+    if key.lowercased().hasPrefix("qn"), let qn = Int(key.dropFirst(2)) {
+        return liveQnLabel(qn)
+    }
     switch key {
     case "origin": return "原画"
     case "uhd": return "蓝光"
