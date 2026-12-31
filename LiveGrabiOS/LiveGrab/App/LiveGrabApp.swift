@@ -16,7 +16,9 @@ struct LiveGrabApp: App {
                 .environmentObject(store.monitorEngine)
                 .preferredColorScheme(colorScheme)
                 .onAppear {
-                    Log.shared.info("App 启动 v1.0.0（iOS）")
+                    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+                    let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+                    Log.shared.info("App 启动 v\(version)(\(build))（iOS）")
                     store.monitorEngine.startAll()
                     store.engine.pump()
                 }

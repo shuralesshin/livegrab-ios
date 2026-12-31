@@ -8,7 +8,7 @@
     },
     {
       "file": "LiveGrab\\App\\LiveGrabApp.swift",
-      "lines": 252,
+      "lines": 254,
       "errors": [],
       "errorCount": 0
     },
@@ -246,7 +246,7 @@
     "workflow": {
       "parsed": true,
       "runsOn": "macos-15-intel",
-      "steps": 8
+      "steps": 10
     },
     "scripts": [
       {

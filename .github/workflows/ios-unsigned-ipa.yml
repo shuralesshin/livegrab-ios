@@ -39,6 +39,36 @@ jobs:
         working-directory: LiveGrabiOS
         run: xcodegen generate
 
+      - name: Run unit tests (iPad simulator)
+        working-directory: LiveGrabiOS
+        run: |
+          set +e
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPad" | head -n1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "simulator: $DEVICE"
+          if [ -z "$DEVICE" ]; then
+            echo "no iPad simulator found, skipping"
+            exit 0
+          fi
+          xcodebuild test \
+            -project LiveGrab.xcodeproj \
+            -scheme LiveGrab \
+            -destination "id=$DEVICE" \
+            -derivedDataPath build/dd-test \
+            CODE_SIGNING_ALLOWED=NO \
+            > build/tests.log 2>&1
+          CODE=$?
+          echo "test exit code: $CODE"
+          grep -E "Test Suite|Test Case.*(passed|failed)|error:" build/tests.log | tail -n 40 || true
+          exit $CODE
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveGrab-testlog
+          path: LiveGrabiOS/build/tests.log
+          if-no-files-found: ignore
+
       - name: Archive (unsigned)
         working-directory: LiveGrabiOS
         run: |
