@@ -198,6 +198,40 @@ public final class AppStore: ObservableObject {
         }
         if changed { persistJobs() }
         Shared.store = self
+
+        // 启动自检报告：把「解码出来的关键设置」落盘，便于升级后核对配置有没有被重置
+        writeStartupReport()
+    }
+
+    /// 供验收/排障使用：记录本次启动读到的设置与是否走了容错解码
+    private func writeStartupReport() {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let report: [String: Any] = [
+            "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?",
+            "build": Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?",
+            "audioBitrate": settings.audioBitrate,
+            "defaultQuality": settings.defaultQuality,
+            "theme": settings.theme,
+            "concurrency": settings.concurrency,
+            "keepAwake": settings.keepAwake,
+            "mockMode": settings.mockMode,
+            "guideSeen": settings.guideSeen,
+            "notifyOnFinish": settings.notifyOnFinish,
+            "bubbleEnabled": settings.bubbleEnabled,
+            "biliCookieLength": settings.biliCookie.count,
+            "douyinCookieLength": settings.douyinCookie.count,
+            "huyaCookieLength": settings.huyaCookie.count,
+            "kuaishouCookieLength": settings.kuaishouCookie.count,
+            "genericCookieLength": settings.genericCookie.count,
+            "biliCookiePrefix": String(settings.biliCookie.prefix(24)),
+            "kuaishouCookiePrefix": String(settings.kuaishouCookie.prefix(16)),
+            "jobs": jobs.count,
+            "monitors": monitors.count,
+            "startedAt": ISO8601DateFormatter().string(from: Date())
+        ]
+        if let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: support.appendingPathComponent("startup-report.json"), options: .atomic)
+        }
     }
 
     // MARK: 任务

@@ -1,0 +1,57 @@
+{
+  "ipa": {
+    "exists": true,
+    "sizeMB": 1.04,
+    "entries": 6,
+    "hasExecutable": true,
+    "hasSample": true,
+    "displayName": "流光下载器",
+    "version": "1.1.1",
+    "build": "3",
+    "minimumOS": "16.0",
+    "fileSharing": true,
+    "backgroundModes": [
+      "audio",
+      "fetch"
+    ],
+    "deviceFamily": [
+      1,
+      2
+    ],
+    "ipadOrientations": 4,
+    "ok": true
+  },
+  "installed": {
+    "found": true,
+    "CFBundleShortVersionString": "1.1.1",
+    "CFBundleVersion": "3",
+    "CFBundleDisplayName": "流光下载器",
+    "version": "1.1.1",
+    "build": "3",
+    "ok": true
+  },
+  "launch": {
+    "launched": true,
+    "pid": "2026-12-31 22:55:56 shura丨lesshin __main__[16952] INFO Trying again over a no-root userspace tunnel since it is a developer command on an iOS 17+ device (override with PYMOBILEDEVICE3_DEFAULT_FALLBACK, or --tunnel/--userspace/--native)",
+    "aliveAfter6s": true,
+    "screenshot": true,
+    "screenshotKB": 146.8,
+    "ok": true
+  },
+  "container": {
+    "container": "/private/var/mobile/Containers/Data/Application/F3CCB980-CC82-4F20-AF65-5C52E55770D4",
+    "documents": [
+      "2026-12-31 22:56:02 shura丨lesshin __main__[7052] ERROR Opcode: READ_DIR failed with status: 8 for file: /private/var/mobile/Containers/Data/Application/F3CCB980-CC82-4F20-AF65-5C52E55770D4/Documents (AFC status OBJECT_NOT_FOUND).",
+      "2026-12-31 22:56:02 shura丨lesshin __main__[7052] INFO Run again with -v for the full traceback (include it when reporting an issue)"
+    ],
+    "applicationSupport": [
+      "2026-12-31 22:56:02 shura丨lesshin __main__[30304] ERROR Opcode: READ_DIR failed with status: 8 for file: /private/var/mobile/Containers/Data/Application/F3CCB980-CC82-4F20-AF65-5C52E55770D4/Library/Application Support (AFC status OBJECT_NOT_FOUND).",
+      "2026-12-31 22:56:02 shura丨lesshin __main__[30304] INFO Run again with -v for the full traceback (include it when reporting an issue)"
+    ],
+    "ok": true
+  },
+  "summary": {
+    "passed": 4,
+    "total": 3
+  }
+}
