@@ -268,6 +268,7 @@ struct DownloadView: View {
             wantAudio = true
             audioBitrate = store.settings.audioBitrate
         } catch {
+            Log.shared.error("解析失败 \(text.prefix(140)) :: \(error.localizedDescription)")
             self.error = ErrorText.friendly(error.localizedDescription)
             self.result = nil
         }

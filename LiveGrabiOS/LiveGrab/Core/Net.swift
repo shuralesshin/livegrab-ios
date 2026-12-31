@@ -44,7 +44,9 @@ public enum Http {
                 }
                 let (data, response) = try await session.data(for: request)
                 if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                    throw SourceError("HTTP \(http.statusCode)")
+                    let body = String(decoding: data.prefix(160), as: UTF8.self)
+                        .replacingOccurrences(of: "\n", with: " ")
+                    throw SourceError("HTTP \(http.statusCode) \(body)")
                 }
                 return String(decoding: data, as: UTF8.self)
             } catch {

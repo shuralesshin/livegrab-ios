@@ -100,7 +100,7 @@ public enum MediaOps {
             let duration = try await audioAsset.load(.duration)
             try track.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: sourceAudio, at: .zero)
         }
-        try await export(composition, to: output, fileType: .mp4)
+        try await exportWithFallback(composition, to: output, fileType: .mp4)
     }
 
     /// 重新封装 / 只保留视频 / 只保留音频
@@ -130,7 +130,12 @@ public enum MediaOps {
         try await export(composition, to: output, fileType: onlyAudio ? .m4a : .mp4)
     }
 
-    private static func export(_ composition: AVMutableComposition, to output: URL, fileType: AVFileType) async throws {
+    private static func export(
+        _ composition: AVMutableComposition,
+        to output: URL,
+        fileType: AVFileType,
+        preset: String = AVAssetExportPresetPassthrough
+    ) async throws {
         try? FileManager.default.removeItem(at: output)
         try FileManager.default.createDirectory(
             at: output.deletingLastPathComponent(),
@@ -138,7 +143,7 @@ public enum MediaOps {
         )
         guard let session = AVAssetExportSession(
             asset: composition,
-            presetName: AVAssetExportPresetPassthrough
+            presetName: preset
         ) else {
             throw SourceError("系统不支持这个封装。")
         }
@@ -150,6 +155,25 @@ public enum MediaOps {
         }
         if session.status != .completed {
             throw SourceError("封装失败：\(session.error?.localizedDescription ?? "未知错误")")
+        }
+    }
+
+    /// 直通封装失败时降级为重新编码，避免 HEVC/异常时间基的作品直接报错
+    private static func exportWithFallback(
+        _ composition: AVMutableComposition,
+        to output: URL,
+        fileType: AVFileType
+    ) async throws {
+        do {
+            try await export(composition, to: output, fileType: fileType, preset: AVAssetExportPresetPassthrough)
+        } catch {
+            Log.shared.warn("直通封装失败，改走重新编码：\(error.localizedDescription)")
+            try await export(
+                composition,
+                to: output,
+                fileType: fileType,
+                preset: AVAssetExportPresetHighestQuality
+            )
         }
     }
 
@@ -525,6 +549,7 @@ public final class JobEngine: ObservableObject {
                     $0.finishedAt = Date().timeIntervalSince1970
                 }
             } catch {
+                Log.shared.error("任务失败 [\(job.platform)] \(job.url.prefix(140)) :: \(error.localizedDescription)")
                 self.store.update(job.id) {
                     $0.state = .failed
                     $0.error = ErrorText.friendly(error.localizedDescription)
@@ -611,6 +636,15 @@ public final class JobEngine: ObservableObject {
 
     // MARK: 视频下载
 
+    /// 编码优先级：H.264 最稳，其次 HEVC，AV1 在 iOS 上无法解码
+    private static func codecRank(_ codecs: String) -> Int {
+        let lower = codecs.lowercased()
+        if lower.hasPrefix("avc") || lower.hasPrefix("h264") { return 0 }
+        if lower.hasPrefix("hev") || lower.hasPrefix("hvc") || lower.hasPrefix("hvc1") { return 1 }
+        if lower.hasPrefix("av01") || lower.hasPrefix("av1") { return 2 }
+        return 3
+    }
+
     private func runVideo(_ id: String, control: JobControl) async throws {
         guard let job = store.job(id) else { return }
         let settings = store.settings
@@ -639,11 +673,16 @@ public final class JobEngine: ObservableObject {
 
         guard !play.videos.isEmpty else { throw SourceError("没有拿到可用的视频地址（可能需要 Cookie）。") }
         let targetHeight = QualityTiers.height(of: job.qualityID)
-        let videos = play.videos.sorted { $0.height > $1.height }
+        // 同分辨率下优先 H.264：AVFoundation 对 AV1 无法解码，HEVC 部分封装场景也会失败
+        let videos = play.videos.sorted { left, right in
+            if left.height != right.height { return left.height > right.height }
+            return Self.codecRank(left.codecs) < Self.codecRank(right.codecs)
+        }
         let chosen = targetHeight <= 0
             ? videos[0]
             : (videos.first { $0.height <= targetHeight } ?? videos.last!)
         let note = "实际输出 \(qualityLabel(for: chosen.height))"
+        Log.shared.info("B站 \(bvid) 选用 \(chosen.height)p \(chosen.codecs)，候选 \(videos.count) 条")
         store.update(id) { $0.resolutionNote = note }
 
         let audio = play.audios.sorted { $0.bandwidth > $1.bandwidth }

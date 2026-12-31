@@ -20,7 +20,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Engine.swift",
-      "lines": 1237,
+      "lines": 1276,
       "errors": [],
       "errorCount": 0
     },
@@ -56,7 +56,7 @@
     },
     {
       "file": "LiveGrab\\Core\\Net.swift",
-      "lines": 278,
+      "lines": 280,
       "errors": [],
       "errorCount": 0
     },
@@ -80,7 +80,7 @@
     },
     {
       "file": "LiveGrab\\UI\\DownloadView.swift",
-      "lines": 388,
+      "lines": 389,
       "errors": [],
       "errorCount": 0
     },

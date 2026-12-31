@@ -75,7 +75,7 @@ struct RootView: View {
                         Label("模拟数据", systemImage: "testtube.2")
                             .font(.footnote)
                     }
-                    Text("v1.0.0 · 只在本地运行")
+                    Text("v1.1.3 · 只在本地运行")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
