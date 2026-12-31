@@ -18,8 +18,8 @@ on:
 
 jobs:
   build:
-    # macos-15: ships Xcode 16, can target iOS 16; capacity is better than macos-26
-    runs-on: macos-15
+    # macos-15-intel: x64 runner, usually has spare capacity when arm64 is congested
+    runs-on: macos-15-intel
     timeout-minutes: 45
 
     steps:
